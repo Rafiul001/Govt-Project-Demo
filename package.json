@@ -1,0 +1,30 @@
+{
+  "name": "govt-project",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"bun run dev:server\" \"bun run dev:client\"",
+    "dev:server": "bun run --hot src/server/index.ts",
+    "dev:client": "bun run --cwd src/client dev",
+    "build": "bun run build:server && bun run build:client",
+    "build:server": "bun build src/server/index.ts --target node --outdir dist/server",
+    "build:client": "bun run --cwd src/client build",
+    "start": "concurrently -n server,client -c blue,green \"bun run start:server\" \"bun run start:client\"",
+    "start:server": "node --env-file-if-exists=.env dist/server/index.js",
+    "start:client": "npm --prefix src/client run preview",
+    "create:superadmin": "bun run src/server/scripts/createSuperAdmin.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.0.5",
+    "@hono/zod-validator": "^0.8.0",
+    "cloudinary": "^2.10.0",
+    "hash-wasm": "^4.12.0",
+    "hono": "^4.12.25",
+    "ky": "^2.0.2",
+    "mongoose": "^9.7.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "concurrently": "^10.0.3"
+  }
+}

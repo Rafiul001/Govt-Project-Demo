@@ -1,0 +1,16 @@
+{
+  // Format on save using the built-in TypeScript/JavaScript formatter
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "vscode.typescript-language-features",
+
+  // Auto-organize and add missing imports on save
+  "editor.codeActionsOnSave": {
+    "source.addMissingImports": "explicit",
+    "source.organizeImports": "explicit"
+  },
+
+  // Auto-import suggestions
+  "js/ts.suggest.autoImports": true,
+  "js/ts.updateImportsOnFileMove.enabled": "always",
+  "js/ts.preferences.importModuleSpecifier": "shortest"
+}

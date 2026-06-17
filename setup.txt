@@ -1,0 +1,65 @@
+AI PROMPT — Build a Bun + Hono backend with a TanStack React (Vite) frontend, run concurrently
+=================================================================================================
+
+Use this prompt with an AI coding assistant to recreate this project's dev setup.
+
+-------------------------------------------------------------------------------------------------
+PROMPT:
+-------------------------------------------------------------------------------------------------
+
+Set up a monorepo-style project using Bun as the runtime and package manager.
+
+Goals:
+1. A Hono backend (API server) that runs on port 8000.
+2. A TanStack Start / React frontend built with Vite that runs on port 3000.
+3. A single `bun run dev` command at the project root that starts BOTH the server
+   and the client concurrently, with clearly labeled, color-coded output.
+
+Project structure:
+  src/
+    server/
+      index.ts        # Hono app
+    client/            # Vite + React (TanStack Router/Start) app, its own package.json
+    shared/            # code shared between server and client
+
+Backend requirements:
+- Use the `hono` package.
+- Create a Hono app in src/server/index.ts with a GET "/" route returning "Hello Hono!".
+- Bun serves the default export. Bun defaults to port 3000, so the default export MUST
+  pin the port to 8000:
+
+    import { Hono } from "hono";
+    const app = new Hono();
+    app.get("/", (c) => c.text("Hello Hono!"));
+    export default {
+      port: 8000,
+      fetch: app.fetch,
+    };
+
+- Also include `mongoose` as a dependency for later database work.
+
+Frontend requirements:
+- Scaffold a Vite + React app under src/client with its own package.json.
+- The client's `dev` script must run Vite on port 3000: `vite dev --port 3000`.
+
+Root package.json scripts (use `concurrently`, installed as a dev dependency):
+  "dev":        "concurrently -n server,client -c blue,green \"bun run dev:server\" \"bun run dev:client\"",
+  "dev:server": "bun run --hot src/server/index.ts",
+  "dev:client": "bun run --cwd src/client dev"
+
+Setup commands:
+  bun add hono mongoose
+  bun add -d concurrently @types/bun
+  # scaffold the TanStack/Vite client into src/client, then:
+  bun install
+
+Verification (must pass before declaring done):
+- Run `bun run dev`.
+- curl http://localhost:8000/ returns "Hello Hono!" with HTTP 200.
+- http://localhost:3000/ responds with HTTP 200 (Vite dev server).
+- Both processes show in the concurrently output labeled [server] and [client].
+
+Notes:
+- Requires Bun (tested on Bun 1.3.x).
+- If Bun is installed via Snap, `concurrently` may warn that spawning child processes
+  is not well supported; installing Bun outside Snap avoids this.

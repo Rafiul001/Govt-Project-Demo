@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+@theme {
+  /*
+   * HeroUI v2 → v3 compatibility layer.
+   *
+   * The components were written against HeroUI v2's semantic class names
+   * (bg-content1, bg-default-50, border-default-200, text-default-500,
+   * text-primary, …), but the installed package is v3, which renamed the
+   * tokens. Tailwind silently drops unknown utilities, which left large parts
+   * of the UI (surfaces, borders, muted text) unstyled.
+   *
+   * Aliasing the old names to the new theme variables here makes every existing
+   * utility resolve again — and because we point at the live `--*` variables,
+   * they stay correct in both light and dark mode.
+   */
+
+  /* Brand — v3 calls the brand colour `accent`. */
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-foreground);
+
+  /* Surfaces & page background. */
+  --color-content1: var(--surface);
+  --color-default-50: var(--background);
+  --color-default-100: var(--default);
+
+  /* Borders. */
+  --color-default-200: var(--border);
+  --color-default-300: var(--border);
+
+  /* Muted / secondary text. */
+  --color-default-400: var(--muted);
+  --color-default-500: var(--muted);
+  --color-default-600: color-mix(in oklab, var(--foreground) 60%, transparent);
+
+  /* v2 radius alias — our components use `rounded-medium`; map it to md so the
+     utility actually generates (HeroUI v3 only ships `--radius-md`). */
+  --radius-medium: var(--radius-md);
+}
+
+/*
+ * Radius — standardise every HeroUI component on a medium corner.
+ *
+ * Components hardcode different radius steps (buttons & cards & modals use
+ * rounded-3xl, chips & the table use rounded-2xl, inputs use the field radius),
+ * all read from these tokens. Collapsing the three to `--radius-md` makes the
+ * whole UI consistently `rounded-md`. Un-layered so it beats HeroUI's defaults.
+ * `rounded-full` (decorative) is intentionally left alone.
+ */
+:root {
+  --radius-2xl: var(--radius-md);
+  --radius-3xl: var(--radius-md);
+  --field-radius: var(--radius-md);
+}
+
+/*
+ * Components that `@apply rounded-3xl/2xl` get the value INLINED by Tailwind as
+ * `calc(var(--radius) * N)`, so they ignore the tokens above. Pin their
+ * border-radius directly. Un-layered to win over HeroUI's component layer.
+ */
+.button,
+.chip,
+.table-root--primary,
+.modal__icon {
+  border-radius: var(--radius-md);
+}
+
+/*
+ * Brand palette — teal theme (replaces HeroUI's default blue accent).
+ *
+ * `--accent` is the single brand source: buttons, chips, the logo, nav-active
+ * and the `primary` alias all derive from it, and the accent hover/soft/active
+ * tokens are color-mixed from it — so this one override recolours everything.
+ *
+ * Kept un-layered so it beats HeroUI's `@layer theme` defaults.
+ */
+:root,
+.light,
+[data-theme="light"],
+[data-theme="default"] {
+  --accent: oklch(0.74 0.135 182);
+}
+
+.dark,
+[data-theme="dark"] {
+  --accent: oklch(0.78 0.135 182);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Anchor the page background so dark mode and overscroll never flash white. */
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
