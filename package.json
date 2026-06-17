@@ -1,6 +1,9 @@
 {
   "name": "govt-project",
   "type": "module",
+  "workspaces": [
+    "src/client"
+  ],
   "scripts": {
     "dev": "concurrently -n server,client -c blue,green \"bun run dev:server\" \"bun run dev:client\"",
     "dev:server": "bun run --hot src/server/index.ts",
