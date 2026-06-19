@@ -1,0 +1,34 @@
+# Render Blueprint — deploys the Hono API server (src/server) only.
+# The frontend (src/client) is deployed separately on Netlify.
+#
+# After the first deploy, set CLIENT_ORIGIN to the Netlify site URL and the
+# secret env vars below in the Render dashboard (they are marked sync:false so
+# they are NOT read from this file).
+services:
+  - type: web
+    name: govt-project-server
+    runtime: node # Render auto-detects bun.lock and makes `bun` available
+    plan: free
+    branch: main
+    buildCommand: bun install --frozen-lockfile && bun run build:server
+    startCommand: node dist/server/index.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Origin of the deployed client — set to your Netlify URL, e.g.
+      # https://govt-project.netlify.app (no trailing slash). Used for CORS.
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+      - key: ACCESS_TOKEN_TTL
+        value: "900"
+      - key: REFRESH_TOKEN_TTL
+        value: "604800"

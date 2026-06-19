@@ -1,0 +1,17 @@
+# Netlify config — deploys the TanStack Start frontend (src/client) only.
+# The Hono API server (src/server) is deployed separately on Render.
+#
+# `base` makes Netlify install + build inside src/client (where bun.lock and
+# the generated .netlify/v1 serverless function live). `command`, `publish` and
+# the Frameworks API function dir are all resolved relative to this base.
+#
+# Set VITE_API_URL in the Netlify UI (Site settings → Environment variables) to
+# the Render API URL, e.g. https://govt-project-server.onrender.com — it is
+# baked into the client bundle at build time and the app fails without it.
+[build]
+  base = "src/client"
+  command = "bun run build"
+  publish = "dist/client"
+
+[build.environment]
+  NODE_VERSION = "22"

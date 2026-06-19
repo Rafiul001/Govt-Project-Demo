@@ -32,8 +32,11 @@ const nowInSeconds = () => Math.floor(Date.now() / 1000);
 const cookieOptions = (maxAge: number) =>
   ({
     httpOnly: true,
+    // In production the client (Netlify) and API (Render) live on different
+    // sites, so the auth cookies must be cross-site: SameSite=None requires
+    // Secure. In dev (same-site localhost) keep Lax over plain http.
     secure: config.isProduction,
-    sameSite: "Lax",
+    sameSite: config.isProduction ? "None" : "Lax",
     path: "/",
     maxAge,
   }) as const;
