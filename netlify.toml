@@ -8,9 +8,13 @@
 # Set VITE_API_URL in the Netlify UI (Site settings → Environment variables) to
 # the Render API URL, e.g. https://govt-project-server.onrender.com — it is
 # baked into the client bundle at build time and the app fails without it.
+# `command` installs the repo-root deps first: src/shared (imported via the
+# @shared/* alias) lives outside src/client, so its bare imports (zod, etc.)
+# resolve from the repo-root node_modules, which Netlify does not install on its
+# own because `base` scopes the auto-install to src/client.
 [build]
   base = "src/client"
-  command = "bun run build"
+  command = "bun install --cwd ../.. && bun run build"
   publish = "dist/client"
 
 [build.environment]
