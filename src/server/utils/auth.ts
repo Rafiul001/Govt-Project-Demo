@@ -29,15 +29,22 @@ type TokenPayload = JWTPayload & {
 
 const nowInSeconds = () => Math.floor(Date.now() / 1000);
 
-const cookieOptions = (maxAge: number) =>
+// Shared cookie attributes. In production the client (Netlify) and API (Render)
+// live on different sites, so the auth cookies must be cross-site: SameSite=None
+// requires Secure. In dev (same-site localhost) keep Lax over plain http. The
+// deletion Set-Cookie (logout) must carry these same attributes or the browser
+// rejects it cross-site and the cookie is never cleared.
+const baseCookieOptions = () =>
   ({
     httpOnly: true,
-    // In production the client (Netlify) and API (Render) live on different
-    // sites, so the auth cookies must be cross-site: SameSite=None requires
-    // Secure. In dev (same-site localhost) keep Lax over plain http.
     secure: config.isProduction,
     sameSite: config.isProduction ? "None" : "Lax",
     path: "/",
+  }) as const;
+
+const cookieOptions = (maxAge: number) =>
+  ({
+    ...baseCookieOptions(),
     maxAge,
   }) as const;
 
@@ -93,10 +100,12 @@ export const issueAuthCookies = async (
   );
 };
 
-/** Clear both auth cookies (logout). */
+/** Clear both auth cookies (logout). Attributes must match issueAuthCookies so
+ * the cross-site deletion Set-Cookie is accepted by the browser. */
 export const clearAuthCookies = (c: Context): void => {
-  deleteCookie(c, ACCESS_COOKIE, { path: "/" });
-  deleteCookie(c, REFRESH_COOKIE, { path: "/" });
+  const options = baseCookieOptions();
+  deleteCookie(c, ACCESS_COOKIE, options);
+  deleteCookie(c, REFRESH_COOKIE, options);
 };
 
 /**
